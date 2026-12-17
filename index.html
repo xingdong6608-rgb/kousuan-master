@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>口算达人 · 小叶子专属</title>
+<style>
+:root{
+  --orange:#FF8A3D; --orange-d:#F5701B; --blue:#3FB6F0; --blue-d:#1E9BD6;
+  --coral:#FF6B6B; --mint:#2EC4A6; --purple:#9B7EDE; --gold:#FFC93C;
+  --ink:#2B2D42; --ink2:#5A5E72; --line:#F0E4D8; --bg:#FFF9F2;
+  --card:#FFFFFF; --shadow:0 6px 20px rgba(255,138,61,.12);
+  --r:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:16px;-webkit-text-size-adjust:100%}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input{font-family:inherit;font-size:16px}
+.hidden{display:none!important}
+
+/* 顶栏 */
+#topbar{position:sticky;top:0;z-index:30;background:linear-gradient(135deg,#FF9A45,#FF7A2F);
+  color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 12px;
+  box-shadow:0 4px 16px rgba(255,122,47,.3)}
+.top-row{display:flex;align-items:center;gap:10px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;letter-spacing:.5px}
+.logo svg{width:30px;height:30px}
+.top-stats{display:flex;gap:14px;margin-left:auto;align-items:center}
+.tstat{display:flex;align-items:center;gap:4px;font-weight:700;font-size:15px;background:rgba(255,255,255,.2);
+  padding:5px 10px;border-radius:20px}
+.tstat svg{width:18px;height:18px}
+.top-tools{display:flex;gap:8px;margin-top:10px}
+.tool-btn{background:rgba(255,255,255,.22);color:#fff;border-radius:12px;padding:7px 12px;font-size:13px;font-weight:600;
+  display:flex;align-items:center;gap:5px;min-height:38px}
+.tool-btn svg{width:16px;height:16px}
+.sync-chip{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:12px;opacity:.92}
+.dot{width:8px;height:8px;border-radius:50%;background:#C8FFE0;box-shadow:0 0 0 3px rgba(200,255,224,.3)}
+
+/* 主体 */
+main{padding:16px 14px 8px}
+.sec-title{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:800;margin:6px 2px 12px}
+.sec-title svg{width:22px;height:22px}
+.sec-sub{font-size:13px;color:var(--ink2);font-weight:500;margin-left:auto}
+
+/* 今天要处理 */
+#todayBox{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:14px;margin-bottom:18px;
+  border:2px solid #FFE2CC}
+.today-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.today-head .badge{background:var(--coral);color:#fff;font-size:12px;font-weight:800;padding:3px 9px;border-radius:12px}
+.today-item{display:flex;align-items:center;gap:11px;padding:11px 10px;border-radius:14px;background:#FFF7F0;margin-bottom:8px}
+.today-item.overdue{background:#FFF0F0;border-left:4px solid var(--coral)}
+.ti-icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none;color:#fff}
+.ti-icon svg{width:22px;height:22px}
+.ti-main{flex:1;min-width:0}
+.ti-title{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ti-meta{font-size:12px;color:var(--ink2);margin-top:2px}
+.ti-meta.od{color:var(--coral);font-weight:700}
+.ti-go{background:var(--orange);color:#fff;font-weight:800;font-size:14px;padding:9px 15px;border-radius:14px;min-height:44px}
+.ti-done{color:var(--mint);font-weight:800;display:flex;align-items:center;gap:4px}
+.ti-done svg{width:20px;height:20px}
+.empty-tip{text-align:center;color:var(--mint);font-weight:700;padding:18px 8px;font-size:15px}
+
+/* 模块卡 */
+.mod-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.mod-card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 14px;position:relative;
+  overflow:hidden;min-height:132px;text-align:left;border:2px solid transparent;transition:transform .12s}
+.mod-card:active{transform:scale(.97)}
+.mod-card .mico{width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;color:#fff;margin-bottom:10px}
+.mod-card .mico svg{width:30px;height:30px}
+.mod-card h3{margin:0;font-size:17px;font-weight:800}
+.mod-card p{margin:5px 0 0;font-size:12px;color:var(--ink2);line-height:1.5}
+.mod-card .mstars{position:absolute;top:12px;right:12px;display:flex;gap:1px;align-items:center}
+.mod-card .mstars svg{width:14px;height:14px}
+.mod-card.star-card{grid-column:1/-1;background:linear-gradient(135deg,#FFF3E0,#FFE8D0)}
+.star-card .mico{background:linear-gradient(135deg,#FFB347,#FF8A3D)}
+.tag-core{position:absolute;top:12px;right:12px;background:var(--coral);color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:12px}
+
+/* 奖励区 */
+.reward-bar{background:linear-gradient(135deg,#EAF7FF,#F3ECFF);border-radius:var(--r);padding:14px 16px;margin-bottom:18px;
+  display:flex;align-items:center;gap:12px}
+.reward-bar .rw-ico{width:52px;height:52px;flex:none}
+.reward-bar h4{margin:0 0 3px;font-size:15px;font-weight:800}
+.reward-bar p{margin:0;font-size:12px;color:var(--ink2)}
+.rw-counts{display:flex;gap:10px;margin-left:auto}
+.rw-c{display:flex;align-items:center;gap:4px;font-weight:800;font-size:15px}
+.rw-c svg{width:22px;height:22px}
+
+/* 通用卡片 */
+.panel{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;margin-bottom:18px}
+.backup-tip{background:#FFF8E1;border:1px solid #FFE082;color:#8A6D00;border-radius:14px;padding:10px 14px;font-size:13px;
+  margin-bottom:14px;display:flex;gap:8px;align-items:center}
+.backup-tip svg{width:18px;height:18px;flex:none}
+
+/* 报告 */
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat-c{background:#F7FAFC;border-radius:16px;padding:12px 8px;text-align:center}
+.stat-c .num{font-size:24px;font-weight:900;color:var(--orange)}
+.stat-c .lbl{font-size:12px;color:var(--ink2);margin-top:2px}
+.mastery-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.mastery-row:last-child{border-bottom:none}
+.mr-name{width:110px;font-weight:700;font-size:14px;flex:none}
+.mr-bar{flex:1;height:14px;background:#F0F0F0;border-radius:10px;overflow:hidden}
+.mr-fill{height:100%;border-radius:10px;transition:width .4s}
+.mr-val{width:74px;text-align:right;font-size:12px;font-weight:700;color:var(--ink2);flex:none}
+.setting-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.setting-row:last-child{border:none}
+.setting-row .sr-txt{flex:1;font-weight:600;font-size:14px}
+.toggle{width:52px;height:30px;border-radius:20px;background:#DDD;position:relative;transition:background .2s;flex:none}
+.toggle.on{background:var(--mint)}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;
+  box-shadow:0 2px 5px rgba(0,0,0,.2);transition:left .2s}
+.toggle.on::after{left:25px}
+.mini-btn{background:#F0F4F8;color:var(--ink);font-weight:700;font-size:13px;padding:9px 13px;border-radius:12px;min-height:42px}
+.danger-btn{background:#FFF0F0;color:var(--coral)}
+
+/* 底部 tab */
+#bottomNav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(255,255,255,.96);
+  backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;
+  padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink2);font-size:11px;font-weight:700}
+.tab svg{width:24px;height:24px}
+.tab.active{color:var(--orange)}
+
+/* 练习层 */
+.overlay{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column}
+#quizFixed{flex:none;background:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;box-shadow:0 3px 12px rgba(0,0,0,.06)}
+.qf-top{display:flex;align-items:center;gap:12px}
+.qf-back{width:44px;height:44px;border-radius:14px;background:#F0F4F8;display:flex;align-items:center;justify-content:center}
+.qf-back svg{width:22px;height:22px}
+.qf-prog{flex:1;height:14px;background:#F0F0F0;border-radius:10px;overflow:hidden}
+.qf-prog-fill{height:100%;width:0;background:linear-gradient(90deg,var(--mint),var(--blue));border-radius:10px;transition:width .3s}
+.qf-count{font-weight:800;font-size:14px;color:var(--ink2);min-width:46px;text-align:right}
+#quizBody{flex:1;overflow-y:auto;padding:18px 16px 30px;-webkit-overflow-scrolling:touch}
+.q-card{background:#fff;border-radius:24px;box-shadow:var(--shadow);padding:22px 16px;text-align:center;margin-bottom:16px}
+.q-label{font-size:14px;color:var(--ink2);font-weight:700;margin-bottom:14px}
+.q-text{font-size:clamp(38px,11vw,58px);font-weight:900;letter-spacing:2px;color:var(--ink);line-height:1.2}
+.q-text .op{color:var(--orange);margin:0 6px}
+.ans-display{min-height:66px;border:3px dashed #FFD9B8;border-radius:18px;display:flex;align-items:center;justify-content:center;
+  font-size:40px;font-weight:900;color:var(--orange);margin:16px auto;max-width:280px;background:#FFFBF6}
+.ans-display .ph{color:#E5C9AE;font-size:20px;font-weight:600}
+.ans-small{font-size:18px;color:var(--ink2);font-weight:700}
+.ans-field{padding:4px 12px;border-radius:12px;transition:background .15s}
+.ans-field.focus{background:#FFE9D2;box-shadow:0 0 0 2px var(--orange)}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:340px;margin:0 auto}
+.key{background:#fff;border:2px solid var(--line);border-radius:16px;min-height:58px;font-size:26px;font-weight:800;
+  color:var(--ink);box-shadow:0 3px 0 var(--line)}
+.key:active{transform:translateY(2px);box-shadow:none}
+.key.fn{background:#FFF3E8;border-color:#FFE0C4;font-size:18px;color:var(--orange-d)}
+.key.ok{background:var(--mint);color:#fff;border-color:var(--mint);font-size:20px}
+.hint-btn{display:flex;align-items:center;justify-content:center;gap:7px;margin:16px auto 0;background:linear-gradient(135deg,#FFD86B,#FFC93C);
+  color:#7A5200;font-weight:800;font-size:16px;padding:12px 22px;border-radius:16px;min-height:48px;box-shadow:0 4px 0 #E5B400}
+.hint-btn svg{width:20px;height:20px}
+.hint-btn:active{transform:translateY(3px);box-shadow:none}
+
+/* 同尾法脚手架 */
+.stepper{background:linear-gradient(135deg,#EAF7FF,#F0FBFF);border:2px solid #CDEBFF;border-radius:20px;padding:16px;margin-top:14px;text-align:left}
+.stepper h4{margin:0 0 12px;font-size:15px;color:var(--blue-d);display:flex;align-items:center;gap:7px}
+.stepper h4 svg{width:20px;height:20px}
+.step{display:flex;gap:11px;align-items:flex-start;padding:9px 0;opacity:.35;transition:opacity .25s}
+.step.show{opacity:1}
+.step-n{width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font-weight:900;font-size:14px;
+  display:flex;align-items:center;justify-content:center;flex:none}
+.step-txt{font-size:16px;font-weight:700;line-height:1.6}
+.step-txt .hl{color:var(--coral);font-weight:900}
+.step-txt .eq{color:var(--mint);font-weight:900}
+.step-blank{display:inline-block;min-width:44px;border-bottom:3px solid var(--orange);color:var(--orange-d);font-weight:900;text-align:center}
+.next-step{display:block;margin:12px auto 0;background:var(--blue);color:#fff;font-weight:800;padding:10px 20px;border-radius:14px;min-height:44px}
+
+/* 反馈条 */
+.feedback{position:fixed;left:0;right:0;bottom:0;z-index:60;padding:calc(18px + env(safe-area-inset-bottom)) 16px 20px;
+  text-align:center;font-size:22px;font-weight:900;color:#fff;transform:translateY(120%);transition:transform .3s}
+.feedback.show{transform:translateY(0)}
+.feedback.ok{background:linear-gradient(135deg,#38D6A0,#2EC4A6)}
+.feedback.no{background:linear-gradient(135deg,#FF8A8A,#FF6B6B)}
+
+/* 结算 */
+.result-hero{text-align:center;padding:20px 10px}
+.result-hero .big{font-size:64px}
+.result-hero h2{font-size:26px;margin:8px 0;font-weight:900}
+.result-hero p{color:var(--ink2);font-size:15px;margin:0 0 18px}
+.drop-wrap{display:flex;justify-content:center;gap:18px;margin:18px 0;flex-wrap:wrap}
+.drop-item{animation:dropIn .6s cubic-bezier(.2,1.4,.4,1) both;position:relative}
+.drop-item svg{width:72px;height:72px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.15))}
+@keyframes dropIn{from{transform:translateY(-60px) scale(.3);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+.glow{animation:glow 1.8s ease-in-out infinite alternate}
+@keyframes glow{from{filter:drop-shadow(0 0 4px rgba(255,201,60,.5))}to{filter:drop-shadow(0 0 16px rgba(255,201,60,.95))}}
+.res-btns{display:flex;gap:12px;max-width:360px;margin:20px auto 0}
+.res-btns button{flex:1;padding:14px;border-radius:16px;font-weight:800;font-size:16px;min-height:52px}
+.btn-main{background:var(--orange);color:#fff}
+.btn-sub{background:#F0F4F8;color:var(--ink)}
+
+/* 弹窗 */
+#modalLayer{position:fixed;inset:0;z-index:80;background:rgba(20,20,30,.5);display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:#fff;border-radius:24px;padding:22px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal h3{margin:0 0 12px;font-size:19px}
+.modal p{color:var(--ink2);font-size:14px;line-height:1.6;margin:0 0 16px}
+.modal-btns{display:flex;gap:10px;margin-top:18px}
+.modal-btns button{flex:1;padding:12px;border-radius:14px;font-weight:800;min-height:48px}
+.file-in{width:100%;padding:11px;border:2px dashed var(--line);border-radius:14px;font-size:14px;margin:8px 0}
+
+/* 家长解锁 */
+.lock-box{text-align:center;padding:20px 10px}
+.lock-box .lk-ico{width:60px;height:60px;margin:0 auto 12px}
+.lock-input{font-size:26px;text-align:center;letter-spacing:12px;width:180px;padding:12px;border:2px solid var(--line);border-radius:14px;margin:12px auto;display:block}
+
+.bigfont .q-text{font-size:clamp(46px,13vw,68px)}
+.bigfont body,.bigfont .ti-title{font-size:18px}
+
+/* ===== 同尾法专区 ===== */
+.ac-page{padding:4px 2px 10px}
+.ac-hero{background:linear-gradient(135deg,#FF9A45,#FF6B6B);border-radius:20px;padding:16px 18px;color:#fff;margin-bottom:16px}
+.ac-hero h3{margin:0 0 6px;font-size:20px;font-weight:900}
+.ac-hero p{margin:0;font-size:13px;line-height:1.7;opacity:.96}
+.ac-bar{height:10px;background:rgba(255,255,255,.35);border-radius:8px;margin-top:12px;overflow:hidden}
+.ac-bar>i{display:block;height:100%;background:#fff;border-radius:8px;width:0;transition:width .4s}
+.ac-levels{display:flex;flex-direction:column;gap:11px}
+.ac-level{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:13px;box-shadow:var(--shadow);border:2px solid transparent;text-align:left;min-height:80px;width:100%}
+.ac-level.locked{opacity:.52}
+.ac-level.current{border-color:var(--orange);background:linear-gradient(135deg,#FFF8EE,#FFF3E6)}
+.ac-level.passed{border-color:#C8F0DC}
+.ac-n{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:21px;color:#fff;flex:none}
+.ac-info{flex:1;min-width:0}
+.ac-name{font-weight:800;font-size:16px}
+.ac-desc{font-size:12px;color:var(--ink2);margin-top:3px;line-height:1.4}
+.ac-stars{display:flex;gap:1px;flex:none;margin-top:5px}
+.ac-stars svg{width:15px;height:15px}
+.ac-status{font-size:12px;font-weight:800;color:var(--orange);flex:none}
+.ac-status.lock{color:#A0A0A0}
+.ac-status.pass{color:var(--mint)}
+.ac-lock{width:22px;height:22px;flex:none;color:#B0B0B0}
+.ac-tip{background:#FFF8E1;border:1px solid #FFE082;border-radius:14px;padding:10px 14px;font-size:13px;color:#8A6D00;margin-top:14px;line-height:1.6}
+
+/* 专区练习内 */
+.ac-explain{background:#EAF7FF;border:2px solid #CDEBFF;border-radius:16px;padding:12px 16px;font-size:15px;line-height:1.7;color:#1E6A8A;margin-bottom:14px;font-weight:600}
+.ac-explain.pink{background:#FFF0F5;border-color:#FFD6E2;color:#A03050}
+.ac-slots{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:16px 0 8px}
+.ac-slotwrap{display:inline-flex;flex-direction:column;align-items:center;gap:5px}
+.ac-slot{min-width:70px;min-height:70px;border:3px solid #FFD9B8;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:var(--orange);background:#FFFBF6;transition:transform .1s,border-color .15s}
+.ac-slot.focus{border-color:var(--orange);background:#FFF0E2;box-shadow:0 0 0 4px rgba(255,138,61,.16)}
+.ac-slot .ph{color:#E5C9AE;font-size:18px}
+.ac-slot-lbl{font-size:12px;color:var(--ink2);font-weight:700}
+.ac-choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:360px;margin:20px auto}
+.ac-choice{background:#fff;border:3px solid var(--line);border-radius:18px;min-height:74px;font-size:30px;font-weight:900;color:var(--ink)}
+.ac-choice:active{transform:scale(.96)}
+.ac-trace{background:#FFFBF6;border:2px dashed #FFD9B8;border-radius:16px;padding:14px;margin:14px 0;font-size:clamp(20px,5.6vw,28px);font-weight:800;line-height:2;text-align:center;color:var(--ink)}
+.ac-trace .hl{color:var(--coral)}
+.ac-trace .blk{color:var(--orange);border-bottom:3px solid var(--orange);padding:0 6px}
+.ac-method-q{text-align:center;padding:24px 8px}
+.ac-method-q h3{font-size:22px;margin:0 0 10px;font-weight:900}
+.ac-method-q p{color:var(--ink2);font-size:14px;margin:0;line-height:1.6}
+.ac-method-btns{display:flex;gap:12px;margin-top:22px}
+.ac-method-btns button{flex:1;padding:16px 10px;border-radius:16px;font-weight:800;min-height:64px;font-size:15px;line-height:1.4}
+.ac-mini-hint{display:inline-block;background:#FFF3E0;color:#A05A10;border-radius:10px;padding:6px 12px;font-weight:800;font-size:14px;margin:6px 4px}
+
+/* 内联填空方框（嵌在等式/连等式里） */
+.ac-inp{display:inline-flex;align-items:center;justify-content:center;min-width:2.2em;min-height:1.7em;padding:0 .15em;
+  border:3px solid var(--orange);border-radius:10px;background:#FFF6EA;color:var(--orange-d);font-weight:900;
+  vertical-align:middle;line-height:1}
+.ac-inp.focus{background:#FFE2C4;box-shadow:0 0 0 4px rgba(255,138,61,.18)}
+.ac-inp.empty::after{content:'?';color:#E5C9AE;font-size:.7em}
+.ac-inline-eq{font-size:clamp(20px,5.6vw,28px);font-weight:900;color:var(--ink);text-align:center;line-height:2.2;letter-spacing:-.5px;white-space:nowrap}
+.ac-inline-eq .op{color:var(--coral);margin:0 .04em}
+.ac-inline-eq .ac-inp{min-width:1.7em;min-height:1.45em;border-width:2px}
+/* 连等式：两列网格，等号列与数字列对齐 */
+.ac-eqn{display:grid;grid-template-columns:1.6em 1fr;gap:2px 4px;justify-content:center;
+  font-family:"SF Mono",Consolas,"Courier New",monospace;font-size:clamp(22px,6vw,32px);font-weight:800;
+  line-height:1.9;color:var(--ink);margin:12px auto;max-width:420px}
+.ac-eqn .eq-sign{color:var(--coral);text-align:right}
+.ac-eqn .eq-body{white-space:nowrap}
+.ac-eqn .eq-body .op{color:var(--coral)}
+.ac-eqn .eq-body .known{color:var(--coral)}
+.ac-eqn .eq-note{color:#9A9EAC;font-size:.6em;font-weight:600;font-family:inherit}
+.ac-eqn .ac-inp{font-family:inherit;font-size:1em;min-width:2.3em;min-height:1.5em}
+/* 再来5道按钮 */
+.ac-add5{display:block;width:100%;max-width:360px;margin:16px auto 4px;padding:13px;border-radius:14px;
+  background:#FFF3E0;color:var(--orange-d);font-weight:800;font-size:15px;min-height:48px;border:2px dashed #FFCFA0}
+.ac-add5:active{transform:scale(.98)}
+/* 通关恭喜横幅 */
+.ac-congrats{background:linear-gradient(135deg,#FFE9A8,#FFD36E);border:2px solid #FFC93C;border-radius:18px;
+  padding:16px;margin:14px 0;text-align:center;color:#8A5A00;line-height:1.7}
+.ac-congrats .big{font-size:40px}
+.ac-congrats h3{font-size:20px;font-weight:900;margin:6px 0}
+.ac-congrats p{font-size:14px;margin:0;font-weight:600}
+</style>
+</head>
+<body>
+
+<header id="topbar">
+  <div class="top-row">
+    <div class="logo"><span id="logoIco"></span>口算达人</div>
+    <div class="top-stats">
+      <div class="tstat"><span id="starIco1"></span><span id="starCount">0</span></div>
+      <div class="tstat"><span id="fireIco"></span><span id="streakCount">0</span></div>
+    </div>
+  </div>
+  <div class="top-tools">
+    <button class="tool-btn" data-act="export"><span id="expIco"></span>导出备份</button>
+    <button class="tool-btn" data-act="import"><span id="impIco"></span>导入恢复</button>
+    <button class="tool-btn" data-act="settings"><span id="setIco"></span>设置</button>
+    <div class="sync-chip"><span class="dot"></span><span id="syncTxt">本地模式</span></div>
+  </div>
+</header>
+
+<main id="main">
+  <div id="backupTip" class="backup-tip hidden"></div>
+
+  <section id="view-home">
+    <div class="sec-title"><span id="clockIco"></span>今天要处理<span class="sec-sub" id="todayDate"></span></div>
+    <div id="todayBox"></div>
+
+    <div class="sec-title"><span id="gridIco"></span>练习模块<span class="sec-sub">点一下就开始</span></div>
+    <div class="mod-grid" id="modGrid"></div>
+
+    <div class="reward-bar" id="rewardBar"></div>
+  </section>
+
+  <section id="view-report" class="hidden">
+    <div class="sec-title"><span id="chartIco"></span>成长报告</div>
+    <div class="panel" id="statPanel"></div>
+    <div class="panel" id="masteryPanel"></div>
+    <div class="panel" id="wrongPanel"></div>
+  </section>
+
+  <section id="view-parent" class="hidden">
+    <div class="sec-title"><span id="gearIco2"></span>家长区<span class="sec-sub">需解锁</span></div>
+    <div id="parentContent"></div>
+  </section>
+</main>
+
+<nav id="bottomNav">
+  <button class="tab active" data-act="tab" data-tab="home"><span id="tabHomeIco"></span>首页</button>
+  <button class="tab" data-act="tab" data-tab="report"><span id="tabReportIco"></span>成长</button>
+  <button class="tab" data-act="tab" data-tab="parent"><span id="tabParentIco"></span>家长</button>
+</nav>
+
+<!-- 练习层 -->
+<div id="quizLayer" class="overlay hidden">
+  <div id="quizFixed">
+    <div class="qf-top">
+      <button class="qf-back" data-act="quitQuiz"><span id="backIco"></span></button>
+      <div class="qf-prog"><div class="qf-prog-fill" id="qProgFill"></div></div>
+      <div class="qf-count" id="qCount">1/10</div>
+    </div>
+  </div>
+  <div id="quizBody"></div>
+</div>
+
+<div id="feedback" class="feedback"></div>
+
+<!-- 结算层（与练习层共用固定头，只渲染 quizBody） -->
+<div id="resultLayer" class="overlay hidden">
+  <div id="resultFixed">
+    <div class="qf-top">
+      <button class="qf-back" data-act="closeResult"><span id="backIco2"></span></button>
+      <div style="font-weight:800;font-size:16px">本组完成</div>
+    </div>
+  </div>
+  <div id="resultBody" style="flex:1;overflow-y:auto"></div>
+</div>
+
+<!-- 同尾法专区（独立层） -->
+<div id="academyLayer" class="overlay hidden">
+  <div id="acFixed" style="flex:none;background:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;box-shadow:0 3px 12px rgba(0,0,0,.06)">
+    <div class="qf-top">
+      <button class="qf-back" data-act="acBack"><span id="acBackIco"></span></button>
+      <div style="font-weight:800;font-size:17px" id="acTitle">同尾法专区</div>
+      <div class="qf-count" id="acCount"></div>
+    </div>
+  </div>
+  <div id="acBody" style="flex:1;overflow-y:auto;padding:16px;-webkit-text-size-adjust:100%"></div>
+</div>
+
+<div id="modalLayer" class="hidden"></div>
+
+<script>
+/* ============================================================
+   口算达人 · 单文件 HTML
+   分层架构：数据层 → 计算层 → 渲染层 → 交互层
+   单向调用：只有 refreshAll() 统一调度渲染，渲染函数之间互不调用
+   存储 key：wb_kousuan_state_v1
+   ============================================================ */
+
+/* ---------- 图标：全部函数化，调用一律 I.xxx() ---------- */
+const I = {
+  rocket:()=>`<svg viewBox="0 0 64 64" fill="none"><path d="M32 6c10 6 15 16 15 28l-8 8H25l-8-8C17 22 22 12 32 6Z" fill="#fff" fill-opacity=".95"/><circle cx="32" cy="26" r="6" fill="#FF8A3D"/><path d="M25 42l-6 12 9-5M39 42l6 12-9-5" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  star:(c='#FFC93C')=>`<svg viewBox="0 0 24 24" fill="${c}"><path d="M12 2l3 6.3 6.9 1-5 4.8 1.2 6.9L12 17.8 5.9 21l1.2-6.9-5-4.8 6.9-1L12 2Z"/></svg>`,
+  starEmpty:()=>`<svg viewBox="0 0 24 24" fill="#E8E8E8"><path d="M12 2l3 6.3 6.9 1-5 4.8 1.2 6.9L12 17.8 5.9 21l1.2-6.9-5-4.8 6.9-1L12 2Z"/></svg>`,
+  fire:()=>`<svg viewBox="0 0 24 24" fill="#FF7043"><path d="M12 2s5 4 5 9c0 2-1 3-2 4 1-3-1-5-1-5s0 4-3 6c-2-2-4-4-4-7 0-3 2-5 5-7Z"/><path d="M12 22c4 0 7-3 7-7 0-3-2-6-5-8 1 3-1 5-2 6-1-2-3-3-3-5-2 2-4 4-4 7 0 4 3 7 7 7Z" fill="#FFA726"/></svg>`,
+  clock:()=>`<svg viewBox="0 0 24 24" fill="none" stroke="#FF8A3D" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke-linecap="round"/></svg>`,
+  grid:()=>`<svg viewBox="0 0 24 24" fill="none" stroke="#3FB6F0" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>`,
+  chart:()=>`<svg viewBox="0 0 24 24" fill="none" stroke="#2EC4A6" stroke-width="2.2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" stroke-linecap="round"/></svg>`,
+  gear:()=>`<svg viewBox="0 0 24 24" fill="none" stroke="#9B7EDE" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" stroke-linecap="round"/></svg>`,
+  home:()=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9Z" stroke-linejoin="round"/></svg>`,
+  back:()=>`<svg viewBox="0 0 24 24" fill="none" stroke="#5A5E72" stroke-width="2.4"><path d="M15 5l-7 7 7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  bulb:()=>`<svg viewBox="0 0 24 24" fill="none" stroke="#8A6D00" stroke-width="2"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10c1 1 1 2 1 3h6c0-1 0-2 1-3a6 6 0 0 0-4-10Z" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  check:()=>`<svg viewBox="0 0 24 24" fill="none" stroke="#2EC4A6" stroke-width="3"><path d="M5 12l5 5L20 7" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  exp:()=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12M7 10l5 5 5-5M4 20h16" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  imp:()=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 16V4M7 9l5-5 5 5M4 20h16" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  set:()=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21h-4v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H3v-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 10 3V3h4v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1H21v4h-.1a1.7 1.7 0 0 0-1.5 1Z" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  lock:()=>`<svg viewBox="0 0 64 64" fill="none" stroke="#9B7EDE" stroke-width="5"><rect x="14" y="28" width="36" height="28" rx="6"/><path d="M22 28v-8a10 10 0 0 1 20 0v8" stroke-linecap="round"/></svg>`,
+  // 掉落物：宝石与鲜花（SVG 现场绘制）
+  gem:(c1='#7FE7FF',c2='#3FB6F0')=>`<svg viewBox="0 0 64 64"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><path d="M32 4 56 22 32 60 8 22Z" fill="url(#gg)" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M8 22h48M32 4l-8 18 8 38 8-38Z" fill="none" stroke="#fff" stroke-width="2" stroke-opacity=".7"/></svg>`,
+  flower:(petal='#FF8FB1',core='#FFC93C')=>`<svg viewBox="0 0 64 64"><g>${[0,72,144,216,288].map(a=>`<ellipse cx="32" cy="17" rx="9" ry="14" fill="${petal}" transform="rotate(${a} 32 32)"/>`).join('')}</g><circle cx="32" cy="32" r="9" fill="${core}" stroke="#fff" stroke-width="2"/><path d="M32 46v14" stroke="#2EC4A6" stroke-width="4" stroke-linecap="round"/></svg>`,
+  add:()=>`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6"><path d="M4 12h5M15 12h5M12 5v14" stroke-linecap="round"/></svg>`,
+  minus:()=>`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6"><path d="M4 12h16" stroke-linecap="round"/></svg>`,
+  mul:()=>`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6"><path d="M5 5l14 14M19 5L5 19" stroke-linecap="round"/></svg>`,
+  div:()=>`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><circle cx="12" cy="6" r="1.6" fill="#fff"/><path d="M4 12h16M12 16v3" stroke-linecap="round"/><circle cx="12" cy="19" r="1.6" fill="#fff"/></svg>`,
+};
+
+/* ---------- 常量 ---------- */
+const KEY='wb_kousuan_state_v1';
+const MODULES=[
+  {id:'m1',name:'20以内加减',desc:'凑十法 · 破十法，打牢基本功',color:'#3FB6F0',icon:'add'},
+  {id:'m2tail',name:'100以内退位减',desc:'★ 同尾法专项 · 核心方法',color:'#FF6B6B',icon:'minus',core:true},
+  {id:'m3',name:'表内乘法',desc:'乘法口诀，1~9 熟练',color:'#9B7EDE',icon:'mul'},
+  {id:'m4',name:'表内除法',desc:'（ ）÷3=9 起步 · 求商 · 余数',color:'#2EC4A6',icon:'div'},
+];
+const INT=[1,2,4,8,15,30]; // 间隔重复的间隔（天），按 level 0..5
+
+/* ---------- 数据层 ---------- */
+function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function dateAdd(ds,days){const p=ds.split('-');const d=new Date(+p[0],+p[1]-1,+p[2]);d.setDate(d.getDate()+days);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+
+function defaultState(){
+  return {version:1,createdAt:todayStr(),
+    skills:{},
+    today:{date:todayStr(),items:[]},
+    academy:{tail:{unlocked:1,levels:{}}}, // 同尾法专区：unlocked=已解锁到第几关(1-6)，levels={关号:{stars,best,acc}}
+    stats:{totalDone:0,totalCorrect:0,streak:0,lastPracticeDate:'',bestStreak:0,exportedAt:''},
+    rewards:{stars:0,gems:0,flowers:0,badges:[]},
+    wrongBook:[],
+    settings:{bigFont:false,sound:true,timer:false,parentUnlocked:false},
+    log:[]};
+}
+
+function seedData(S){
+  // 预置示例数据：4 条今日待办，含 1 条逾期（昨天未完成），落在核心同尾法上
+  const y=dateAdd(todayStr(),-1);
+  S.today.items=[
+    {id:'seed1',module:'m2tail',title:'同尾法 · 退位减法练习',due:y,done:false,overdue:true,ts:Date.now()},
+    {id:'seed2',module:'m4',title:'除法起步 · （ ）÷□=□',due:todayStr(),done:false,overdue:false,ts:Date.now()+1},
+    {id:'seed3',module:'m3',title:'乘法口诀 · 1~9',due:todayStr(),done:false,overdue:false,ts:Date.now()+2},
+    {id:'seed4',module:'m1',title:'20以内 · 凑十破十',due:todayStr(),done:false,overdue:false,ts:Date.now()+3},
+  ];
+  S.skills={
+    'm2tail':{level:1,due:y,correct:0,wrong:0,total:0,methodTail:0,avgTime:0},
+    'm4':{level:0,due:todayStr(),correct:0,wrong:0,total:0,methodTail:0,avgTime:0},
+    'm3':{level:2,due:todayStr(),correct:0,wrong:0,total:0,methodTail:0,avgTime:0},
+    'm1':{level:3,due:todayStr(),correct:0,wrong:0,total:0,methodTail:0,avgTime:0},
+  };
+  S.stats.totalDone=0;
+}
+
+function loadState(){
+  let S=null;
+  try{const raw=localStorage.getItem(KEY);if(raw)S=JSON.parse(raw);}catch(e){S=null;}
+  if(!S||S.version!==1){S=defaultState();seedData(S);saveState(S);}
+  // 向后兼容：老存档补 academy
+  if(!S.academy)S.academy={tail:{unlocked:1,levels:{}}};
+  if(!S.academy.tail)S.academy.tail={unlocked:1,levels:{}};
+  if(!S.academy.tail.levels)S.academy.tail.levels={};
+  if(!S.academy.tail.unlocked)S.academy.tail.unlocked=1;
+  return S;
+}
+function saveState(S){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+/* ---------- 计算层 ---------- */
+function ensureToday(S){
+  const t=todayStr();
+  if(S.today.date===t)return;
+  // 跨天：未完成项顺延并标红，已完成项移除
+  S.today.items.forEach(it=>{if(!it.done)it.overdue=true;});
+  S.today.items=S.today.items.filter(it=>!it.done);
+  // 到期的技能加入今日复习（去重）
+  Object.keys(S.skills).forEach(sid=>{
+    const sk=S.skills[sid];
+    if(sk.due<=t && !S.today.items.some(it=>it.skillId===sid||it.module===sid)){
+      const m=MODULES.find(x=>x.id===sid);
+      S.today.items.push({id:'rev_'+sid+'_'+t,module:sid,skillId:sid,
+        title:(m?m.name:sid)+' · 到期复习',due:t,done:false,overdue:false,ts:Date.now()});
+    }
+  });
+  S.today.date=t;
+  saveState(S);
+}
+function getTodayItems(S){return S.today.items.slice().sort((a,b)=>(b.overdue?1:0)-(a.overdue?1:0));}
+function intervalFor(level){return INT[Math.min(level,INT.length-1)];}
+function masteryLabel(level){return ['新学','入门','熟悉','熟练','很棒','达人'][Math.min(level,5)];}
+function masteryColor(level){return ['#FF6B6B','#FF9A45','#FFC93C','#7BD88F','#2EC4A6','#1E9BD6'][Math.min(level,5)];}
+
+function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+function pick(arr){return arr[rand(0,arr.length-1)];}
+
+function makeQ1(){ // 20以内加减（凑十/破十）
+  if(Math.random()<.5){const a=rand(5,9),b=rand(2,11-a>0?11-a:2);const bb=Math.min(b,20-a);
+    return {module:'m1',type:'add',a,bb:bb,ans:a+bb,text:a+' + '+bb,method:'凑十法'};}
+  const a=rand(11,20),b=rand(2,a-1);
+  return {module:'m1',type:'sub',a,b,ans:a-b,text:a+' − '+b,method:'破十法'};
+}
+function makeQ3(){ // 表内乘法
+  const a=rand(2,9),b=rand(2,9);
+  return {module:'m3',type:'mul',a,b,ans:a*b,text:a+' × '+b,method:'乘法口诀'};
+}
+function makeQ4(){ // 表内除法：互逆填空 / 求商 / 有余数（互逆占比高，作为入门台阶）
+  const b=rand(2,9),c=rand(2,9);
+  const r=Math.random();
+  if(r<.45)return {module:'m4',type:'divBlank',b,c,ans:b*c,text:'（ ） ÷ '+b+' = '+c,method:'想乘法'};
+  if(r<.8)return {module:'m4',type:'divQuot',b,c,a:b*c,ans:c,text:(b*c)+' ÷ '+b,method:'想口诀求商'};
+  const rem=rand(1,b-1);
+  return {module:'m4',type:'divRem',b,c,a:b*c+rem,ans:c,rem:rem,text:(b*c+rem)+' ÷ '+b,method:'想口诀求商',needRem:true};
+}
+function makeQTail(){ // 100以内退位减法 · 同尾法（确保个位退位）
+  let a,b,guard=0;
+  do{a=rand(23,99);b=rand(12,a-1);guard++;}while(a%10>=b%10 && guard<200);
+  if(a%10>=b%10){a=37;b=28;} // 兜底样例
+  const r=(b%10)-(a%10);       // 需要补减的余数 1..9
+  const b1=b-r;                // 与被减数同尾的减数
+  const mid=a-b1;              // 整十
+  return {module:'m2tail',type:'tail',a,b,r,b1,mid,ans:a-b,text:a+' − '+b,method:'同尾法'};
+}
+function genQuestion(module){
+  if(module==='m1')return makeQ1();
+  if(module==='m2tail')return makeQTail();
+  if(module==='m3')return makeQ3();
+  if(module==='m4')return makeQ4();
+  return makeQ1();
+}
+function checkAnswer(q,ans,rem){
+  if(q.needRem){return ans===q.ans && rem===q.rem;}
+  return ans===q.ans;
+}
+
+/* ============================================================
+   同尾法专区引擎（Academy）
+   6 关脚手架：认识同尾 → 拆数 → 跟做 → 半扶 → 独立 → 混练
+   严格顺序解锁；每关题型不同；渲染由 renderAcademy 统一调度
+   ============================================================ */
+const AC_LEVELS=[
+  {n:1,name:'认识同尾',desc:'个位相同，一减就是整十',color:'#3FB6F0',goal:5},
+  {n:2,name:'拆数练习',desc:'把 28 拆成 27＋1，只练拆',color:'#3FB6F0',goal:6},
+  {n:3,name:'跟着做',desc:'跟着填每一步，看懂完整拆解',color:'#9B7EDE',goal:4},
+  {n:4,name:'半扶一步',desc:'只给第一个提示，后面自己来',color:'#FFC93C',goal:6},
+  {n:5,name:'独立应用',desc:'无提示，看你会不会用同尾法',color:'#FF8A3D',goal:8},
+  {n:6,name:'混练提速',desc:'退位不退位混合，比速度',color:'#FF6B6B',goal:10},
+];
+let A=null; // 同尾法专区运行时状态
+// A={level,queue,idx,vals,focus,correct,answered,phase:'play'|'methodAsk'|'result',methodChoice,startTime,stars,needRem...}
+
+function acLevelInfo(n){return AC_LEVELS.find(x=>x.n===n)||AC_LEVELS[0];}
+
+// 生成一关的题目。统一字段：text(题干)、slots(各空正确答案)、lbls(各空标签)、base(拆解数据)
+function acGenQ(level){
+  // L1 认识同尾：给一个数，选出与它个位相同(同尾)的另一个数
+  if(level===1){
+    const a=rand(3,9),unit=rand(1,9);
+    const target=a*10+unit;
+    const tail=rand(1,a-1)*10+unit;           // 正确答案：同尾数
+    const others=[];
+    let guard=0;
+    while(others.length<3&&guard<100){
+      const x=rand(11,99);
+      if(x%10!==unit && x!==tail && others.indexOf(x)<0)others.push(x);
+      guard++;
+    }
+    const choices=[tail].concat(others).sort(()=>Math.random()-.5);
+    return {level:1,kind:'choice',text:'谁和 '+target+' 是「同尾」？',
+      choices:choices,ans:tail};
+  }
+  const base=makeQTail(); // {a,b,r,b1,mid,ans}
+  if(level===2){ // 拆数：等式 a−b = a−(同尾)−(余数)，两个空
+    return {level:2,kind:'slots',base,slots:[base.b1,base.r],lbls:['',''],
+      text:base.a+' − '+base.b+' = '+base.a+' − （ ） − （ ）'};
+  }
+  if(level===3){ // 跟做：连等式，填 mid 和 ans 两步
+    return {level:3,kind:'trace',base,slots:[base.mid,base.ans],lbls:['整十','答案'],
+      text:base.a+' − '+base.b};
+  }
+  if(level===4){ // 半扶：填同尾数和最终答案
+    return {level:4,kind:'slots',base,slots:[base.b1,base.ans],lbls:['先找到同尾','最后答案'],
+      text:base.a+' − '+base.b};
+  }
+  if(level===5){ // 独立：只填答案
+    return {level:5,kind:'slots',base,slots:[base.ans],lbls:['答案'],text:base.a+' − '+base.b};
+  }
+  // L6 混练：一半退位、一半不退位
+  if(Math.random()<.5)return {level:6,kind:'slots',base,slots:[base.ans],lbls:['答案'],
+    text:base.a+' − '+base.b,mixed:true};
+  const a=rand(30,99),b=rand(11,a-1);
+  if(a%10>=b%10)return {level:6,kind:'slots',base:{a,b,ans:a-b},slots:[a-b],lbls:['答案'],
+    text:a+' − '+b,mixed:true};
+  return {level:6,kind:'slots',base,slots:[base.ans],lbls:['答案'],text:base.a+' − '+base.b,mixed:true};
+}
+
+function openAcademy(){
+  document.getElementById('acBackIco').innerHTML=I.back();
+  document.getElementById('acTitle').textContent='同尾法专区';
+  document.getElementById('acCount').textContent='';
+  document.getElementById('main').classList.add('hidden');
+  document.getElementById('bottomNav').classList.add('hidden');
+  document.getElementById('quizLayer').classList.add('hidden');
+  document.getElementById('resultLayer').classList.add('hidden');
+  document.getElementById('academyLayer').classList.remove('hidden');
+  A=null;
+  renderAcademy();
+}
+function closeAcademy(){
+  document.getElementById('academyLayer').classList.add('hidden');
+  document.getElementById('main').classList.remove('hidden');
+  document.getElementById('bottomNav').classList.remove('hidden');
+  A=null;
+  refreshAll();
+}
+function acStartLevel(n){
+  const info=acLevelInfo(n);
+  A={level:n,queue:[],idx:0,vals:[],focus:0,correct:0,answered:0,
+     phase:'play',methodChoice:null,startTime:Date.now(),needRem:false};
+  for(let i=0;i<info.goal;i++)A.queue.push(acGenQ(n));
+  renderAcademy();
+}
+function acSkipToPractice(){ // 从专区地图去普通"混练"
+  closeAcademy();
+  startSession('m2tail',null);
+}
+
+// 唯一渲染入口：根据 A 状态渲染 地图 / 答题 / 方法询问 / 结算
+function renderAcademy(){
+  const body=document.getElementById('acBody');
+  if(!A){body.innerHTML=acMapHtml();document.getElementById('acCount').textContent='';return;}
+  if(A.phase==='result'){body.innerHTML=acResultHtml();return;}
+  if(A.phase==='methodAsk'){body.innerHTML=acMethodAskHtml();return;}
+  const info=acLevelInfo(A.level);
+  document.getElementById('acTitle').textContent='第'+A.level+'关 · '+info.name;
+  document.getElementById('acCount').textContent=(A.idx+1)+'/'+A.queue.length;
+  body.innerHTML=acPlayHtml();
+}
+
+function acMapHtml(){
+  const tail=S.academy.tail;const unlocked=tail.unlocked;
+  const starsTotal=Object.values(tail.levels).reduce((s,l)=>s+(l.stars||0),0);
+  let h='<div class="ac-page">';
+  h+='<div class="ac-hero"><h3>✦ 同尾法闯关</h3>'+
+     '<p>把「退位减法」变成「整十减一位」，一步一步练到会用。<br>每关过关才能解锁下一关，最后一关就能自己上考场啦！</p>'+
+     '<div class="ac-bar"><i style="width:'+Math.round((unlocked-1)/6*100)+'%"></i></div>'+
+     '<p style="margin-top:8px;font-size:12px">已解锁 '+unlocked+'/6 关 · 累计 '+starsTotal+' 颗星</p></div>';
+  h+='<div class="ac-levels">';
+  const names=[
+    {name:'认识同尾',desc:'个位相同，相减正好是整十',color:'#3FB6F0'},
+    {name:'拆数练习',desc:'把减数拆成「同尾数＋余数」',color:'#3FB6F0'},
+    {name:'跟着做',desc:'看着完整拆解，把每一步填出来',color:'#9B7EDE'},
+    {name:'半扶一步',desc:'只给第一个提示，后面自己来',color:'#FFC93C'},
+    {name:'独立应用',desc:'没有提示，看你会不会用同尾法',color:'#FF8A3D'},
+    {name:'混练提速',desc:'退位不退位混合，比比谁又快又准',color:'#FF6B6B'},
+  ];
+  names.forEach((nm,i)=>{
+    const n=i+1;const rec=tail.levels[n];const isLock=n>unlocked;
+    const isCur=n===unlocked&&!rec?.stars;
+    const cls=isLock?'locked':(isCur?'current':(rec?.stars?'passed':''));
+    h+='<button class="ac-level '+cls+'" data-act="acLevel" data-n="'+n+'" '+(isLock?'disabled':'')+'>'+
+       '<div class="ac-n" style="background:'+nm.color+'">'+n+'</div>'+
+       '<div class="ac-info"><div class="ac-name">'+nm.name+'</div><div class="ac-desc">'+nm.desc+'</div>'+
+       (rec?.stars?'<div class="ac-stars">'+Array.from({length:3},(_,k)=>k<rec.stars?I.star():I.starEmpty()).join('')+'</div>':'')+
+       '</div>'+
+       (isLock?'<span class="ac-lock">'+I.lock()+'</span>':
+         '<span class="ac-status '+(isCur?'':(rec?.stars?'pass':''))+'">'+(isCur?'开始':(rec?.stars?'再练':'未过'))+'</span>')+
+       '</button>';
+  });
+  h+='</div>';
+  h+='<div class="ac-tip">💡 建议：先按顺序闯完 6 关，再回首页用「100以内退位减」自由练习巩固。家长可在「成长」页看每关正确率和星级。</div>';
+  h+='</div>';
+  return h;
+}
+
+// 内联填空方框（嵌在等式/连等式里）
+function acBox(i){
+  const v=A.vals[i];
+  return '<span class="ac-inp '+(A.focus===i?'focus':'')+(!v?' empty':'')+'" data-act="acFocus" data-i="'+i+'">'+(v||'')+'</span>';
+}
+function acPlayHtml(){
+  const q=A.queue[A.idx];
+  let h='<div class="ac-page">';
+  h+='<div class="ac-explain '+(A.level>=3?'pink':'')+'">'+acExplain(A.level,q)+'</div>';
+  if(q.kind==='choice'){
+    h+='<div class="q-card"><div class="q-label">第 '+(A.idx+1)+' 题 · 选一选</div>'+
+       '<div class="q-text" style="font-size:clamp(26px,7vw,36px)">'+q.text+'</div></div>';
+    h+='<div class="ac-choice-grid">';
+    q.choices.forEach((c,i)=>h+='<button class="ac-choice" data-act="acChoice" data-i="'+i+'">'+c+'</button>');
+    h+='</div>';
+  }else if(A.level===2){
+    // 第2关：等式 a−b = a−( )−( )
+    const b=q.base;
+    h+='<div class="q-card"><div class="q-label">第 '+(A.idx+1)+' 题 · 练拆数</div>'+
+       '<div class="ac-inline-eq">'+b.a+'<span class="op">−</span>'+b.b+'<span class="op">=</span>'+b.a+
+       '<span class="op">−</span>'+acBox(0)+'<span class="op">−</span>'+acBox(1)+'</div></div>';
+    h+=acKeypadHtml();
+  }else if(A.level===3){
+    // 第3关：纯连等式（两个空：整十、答案），第一个等号换行且数字对齐
+    h+=acTraceHtml(q);
+    h+=acKeypadHtml();
+  }else{
+    const actLbl=A.level===4?'填两步':'写一写';
+    h+='<div class="q-card"><div class="q-label">第 '+(A.idx+1)+' 题 · '+actLbl+'</div>'+
+       '<div class="q-text" style="font-size:clamp(26px,7vw,36px)">'+q.text+'</div>';
+    h+=acSlotsHtml(q);
+    h+='</div>';
+    h+=acKeypadHtml();
+  }
+  // 每关都能"再来5道"，反复练
+  h+='<button class="ac-add5" data-act="acAdd5">＋ 再来 5 道（这关还想多练）</button>';
+  h+='</div>';
+  return h;
+}
+function acExplain(lv,q){
+  switch(lv){
+    case 1:return '👀 <b>个位相同</b>的两个数叫「同尾」。先找出和题目同尾的数——它们相减，个位一抵消，结果一定是<b>整十</b>！';
+    case 2:return '🔧 照着等式填：把减数拆成「同尾数 ＋ 剩几」。如 96−59 = 96−<b>56</b>−<b>3</b>。先填同尾数，填完会自动跳到下一个空。';
+    case 3:return '✍️ 跟着连等式，把<b>方框里的数</b>填出来。填完你就走通了同尾法三步！';
+    case 4:return '🪜 半扶一步：这次只给你<b>第一个提示</b>（先找到同尾数），后面的答案自己算出来。';
+    case 5:return '🚀 独立做：没有提示啦，自己用同尾法在心里算，把答案写出来。';
+    case 6:return '⚡ 混练提速：先判断要不要退位。<b>不用退位的，直接个位减个位、十位减十位，不用同尾法</b>；要退位才用同尾法。又快又准！';
+  }
+  return '';
+}
+function acSlotsHtml(q){
+  let h='<div class="ac-slots">';
+  q.slots.forEach((_,i)=>{
+    const val=A.vals[i];
+    h+='<div class="ac-slotwrap"><div class="ac-slot '+(A.focus===i?'focus':'')+'" data-act="acFocus" data-i="'+i+'">'+
+       (val!==undefined&&val!==''?val:'<span class="ph">?</span>')+'</div>'+
+       '<div class="ac-slot-lbl">'+(q.lbls[i]||'')+'</div></div>';
+  });
+  h+='</div>';
+  return h;
+}
+function acTraceHtml(q){
+  const b=q.base;
+  // 第3关：连等式。第一行数字顶头，等号另起一行且退到数字前一格，后续数字纵向对齐
+  return '<div class="ac-eqn">'+
+    '<span></span><span class="eq-body">'+b.a+' <span class="op">−</span> '+b.b+'</span>'+
+    '<span class="eq-sign">=</span><span class="eq-body">'+b.a+' <span class="op">−</span> <span class="known">'+b.b1+'</span> <span class="op">−</span> <span class="known">'+b.r+'</span></span>'+
+    '<span class="eq-sign">=</span><span class="eq-body">'+acBox(0)+' <span class="op">−</span> '+b.r+' <span class="eq-note">同尾数相减得整十</span></span>'+
+    '<span class="eq-sign">=</span><span class="eq-body">'+acBox(1)+' <span class="eq-note">整十再减余数</span></span>'+
+    '</div>';
+}
+function acKeypadHtml(){
+  let h='<div class="keypad">';
+  for(let n=1;n<=9;n++)h+='<button class="key" data-act="acDigit" data-d="'+n+'">'+n+'</button>';
+  h+='<button class="key fn" data-act="acClear">清除</button>';
+  h+='<button class="key" data-act="acDigit" data-d="0">0</button>';
+  h+='<button class="key ok" data-act="acSubmit">确定</button>';
+  h+='</div>';
+  return h;
+}
+
+function acMethodAskHtml(){
+  return '<div class="ac-page"><div class="q-card ac-method-q">'+
+    '<h3>🎉 这一组做完啦！</h3>'+
+    '<p>答对 '+A.correct+' / '+A.answered+' 题。<br>刚才做题时，你心里是怎么算的？</p>'+
+    '<div class="ac-method-btns">'+
+      '<button class="btn-sub" data-act="acMethod" data-m="other" style="background:#F0F4F8;color:#5A5E72">用老办法<br>（数位借位/数数）</button>'+
+      '<button class="btn-main" data-act="acMethod" data-m="tail" style="background:var(--orange);color:#fff">用同尾法<br>（减到整十再减）</button>'+
+    '</div></div></div>';
+}
+function acResultHtml(){
+  const acc=A.answered?Math.round(A.correct/A.answered*100):0;
+  const stars=acc>=90?3:acc>=75?2:acc>=60?1:0;
+  const pass=acc>=60;
+  const allDone=(A.level===6&&pass);
+  let h='<div class="ac-page"><div class="q-card result-hero">'+
+    '<div class="big">'+(pass?'🏆':'💪')+'</div>'+
+    '<h2>第'+A.level+'关 · '+(pass?'通过':'再练练')+'</h2>'+
+    '<p>答对 '+A.correct+' / '+A.answered+' · 正确率 '+acc+'%</p>'+
+    '<div style="display:flex;gap:3px;justify-content:center">'+Array.from({length:3},(_,k)=>k<stars?I.star():I.starEmpty()).join('')+'</div>';
+  if(A.level===5&&A.methodChoice){
+    h+='<p style="margin-top:10px;color:var(--orange);font-weight:800">'+
+       (A.methodChoice==='tail'?'👍 用同尾法算的，真棒！':'💡 下次试试同尾法，减到整十会更快哦')+'</p>';
+  }
+  h+='</div>';
+  // 全部通关：恭喜成功吸纳同尾法
+  if(allDone){
+    h+='<div class="ac-congrats"><div class="big">🎉</div>'+
+       '<h3>恭喜你，成功吸纳同尾法！</h3>'+
+       '<p>六关全部走完，你已经有自己的速算方法啦。<br>欢迎再次挑战 —— 下次再来一个轮次！</p></div>';
+  }
+  h+='<div class="res-btns">'+
+     (allDone?'<button class="btn-main" data-act="acAgainCycle">再闯一轮 ↻</button>':'<button class="btn-main" data-act="acAgain">再练一次</button>')+
+     (pass&&A.level<6?'<button class="btn-sub" data-act="acNext" style="background:var(--mint);color:#fff">下一关 →</button>':'')+
+     '</div>'+
+     '<button class="ac-add5" data-act="acAdd5">＋ 这关再来 5 道（多练几遍）</button>'+
+     '<button class="btn-sub" data-act="acMap" style="display:block;width:100%;max-width:360px;margin:10px auto;padding:12px;border-radius:14px;font-weight:800">← 回到关卡地图</button>'+
+     '</div>';
+  return h;
+}
+
+/* ------ 同尾法专区 交互（改数据后统一 renderAcademy） ------ */
+function acAnswerOne(){
+  const q=A.queue[A.idx];
+  if(q.kind==='choice')return; // 选择题走 acChoose
+  // 检查是否所有空都填了
+  if(A.vals.length<q.slots.length || A.vals.some(v=>v===''||v===undefined)){
+    flashFeedback(false,'把每个空都填上再确定哦～');return;
+  }
+  const vals=A.vals.map(v=>parseInt(v,10));
+  const ok=q.slots.every((s,i)=>vals[i]===s);
+  A.answered++;
+  beep(ok);
+  if(ok){A.correct++;flashFeedback(true,pick(PRAISE));}
+  else{flashFeedback(false,'再看看拆解，慢慢来～');}
+  // 更新统计
+  S.stats.totalDone++;if(ok)S.stats.totalCorrect++;
+  saveState(S);
+  setTimeout(acNextQuestion,850);
+}
+function acChoose(i){
+  const q=A.queue[A.idx];
+  const chosen=q.choices[i];
+  const ok=chosen===q.ans;
+  A.answered++;
+  beep(ok);
+  if(ok){A.correct++;flashFeedback(true,pick(PRAISE));}
+  else{flashFeedback(false,'再想想：个位相同，相减就是整十～');}
+  S.stats.totalDone++;if(ok)S.stats.totalCorrect++;
+  saveState(S);
+  setTimeout(acNextQuestion,850);
+}
+function acNextQuestion(){
+  A.idx++;A.vals=[];A.focus=0;
+  if(A.idx>=A.queue.length){
+    if(A.level===5){A.phase='methodAsk';renderAcademy();return;}
+    acFinishLevel();
+    return;
+  }
+  renderAcademy();
+}
+function acFinishLevel(){
+  const acc=A.answered?Math.round(A.correct/A.answered*100):0;
+  const stars=acc>=90?3:acc>=75?2:acc>=60?1:0;
+  const tail=S.academy.tail;
+  const prev=tail.levels[A.level]||{stars:0,best:0,acc:0};
+  if(stars>prev.stars||acc>(prev.acc||0)){
+    tail.levels[A.level]={stars:Math.max(stars,prev.stars||0),best:Math.max(acc,prev.best||0),acc:Math.max(acc,prev.acc||0)};
+  }
+  if(acc>=60 && A.level>=tail.unlocked && tail.unlocked<6)tail.unlocked=A.level+1;
+  // 更新掌握度（同尾法模块）
+  const sk=S.skills['m2tail']||{level:0,due:todayStr(),correct:0,wrong:0,total:0,methodTail:0,avgTime:0};
+  sk.total+=A.answered;sk.correct+=A.correct;sk.wrong+=(A.answered-A.correct);
+  sk.level=Math.min(5,sk.level+(acc>=80?1:0));
+  sk.due=acc>=80?dateAdd(todayStr(),intervalFor(sk.level)):todayStr();
+  S.skills['m2tail']=sk;
+  saveState(S);
+  A.phase='result';
+  renderAcademy();
+}
+// 在当前关追加 5 道题，可反复多练（不重置已答对/已答题数）
+function acAdd5(){
+  for(let i=0;i<5;i++)A.queue.push(acGenQ(A.level));
+  A.phase='play';A.vals=[];A.focus=0;
+  renderAcademy();
+  flashFeedback(true,'又加了 5 道，继续加油！');
+}
+
+/* ---------- 交互运行时状态（不持久化） ---------- */
+let S=null;
+let UI={tab:'home',parentUnlocked:false};
+let Q=null;  // 当前练习会话
+
+/* ---------- 渲染层：只读 S / Q，互不调用 ---------- */
+function renderTop(){
+  document.getElementById('logoIco').innerHTML=I.rocket();
+  document.getElementById('starIco1').innerHTML=I.star();
+  document.getElementById('fireIco').innerHTML=I.fire();
+  document.getElementById('expIco').innerHTML=I.exp();
+  document.getElementById('impIco').innerHTML=I.imp();
+  document.getElementById('setIco').innerHTML=I.set();
+  document.getElementById('starCount').textContent=S.rewards.stars;
+  document.getElementById('streakCount').textContent=S.stats.streak;
+  document.getElementById('syncTxt').textContent='本地模式';
+  document.body.classList.toggle('bigfont',!!S.settings.bigFont);
+  // 30 条备份提示
+  const tip=document.getElementById('backupTip');
+  if(S.stats.totalDone>=30 && !S.stats.exportedAt){
+    tip.innerHTML=I.bulb()+'<span>已经练了 '+S.stats.totalDone+' 题啦，建议点右上角「导出备份」保存进度～</span>';
+    tip.classList.remove('hidden');
+  }else tip.classList.add('hidden');
+}
+
+function renderToday(){
+  document.getElementById('clockIco').innerHTML=I.clock();
+  const d=new Date();
+  document.getElementById('todayDate').textContent=(d.getMonth()+1)+'月'+d.getDate()+'日';
+  const box=document.getElementById('todayBox');
+  const items=getTodayItems(S);
+  if(!items.length){box.innerHTML='<div class="empty-tip">'+I.check()+' 今天没有待办，去下面挑个模块练一练吧！</div>';return;}
+  box.innerHTML=items.map(it=>{
+    const m=MODULES.find(x=>x.id===it.module)||MODULES[0];
+    const od=it.overdue;
+    const meta=od?'<div class="ti-meta od">⚠ 昨天没做完，已顺延到今天</div>':'<div class="ti-meta">今天到期 · 建议练习</div>';
+    return '<div class="today-item '+(od?'overdue':'')+'">'+
+      '<div class="ti-icon" style="background:'+m.color+'">'+I[m.icon]()+'</div>'+
+      '<div class="ti-main"><div class="ti-title">'+it.title+'</div>'+meta+'</div>'+
+      '<button class="ti-go" data-act="startToday" data-id="'+it.id+'">去练</button></div>';
+  }).join('');
+}
+
+function renderModules(){
+  document.getElementById('gridIco').innerHTML=I.grid();
+  const g=document.getElementById('modGrid');
+  g.innerHTML=MODULES.map(m=>{
+    const sk=S.skills[m.id];const lv=sk?sk.level:0;
+    const stars=Math.min(3,Math.ceil(lv/2));
+    const starHtml=Array.from({length:3},(_,i)=>i<stars?I.star():I.starEmpty()).join('');
+    const isAcademy=(m.id==='m2tail');
+    const unlocked=S.academy.tail.unlocked;
+    const cardDesc=isAcademy?('6关闯关 · 已解锁 '+unlocked+'/6'):m.desc;
+    return '<button class="mod-card" data-act="'+(isAcademy?'openAcademy':'startModule')+'" data-module="'+m.id+'">'+
+      (m.core?'<span class="tag-core">核心</span>':'<span class="mstars">'+starHtml+'</span>')+
+      '<div class="mico" style="background:'+m.color+'">'+I[m.icon]()+'</div>'+
+      '<h3>'+(isAcademy?'同尾法特训营':m.name)+'</h3><p>'+cardDesc+'</p></button>';
+  }).join('');
+  const rb=document.getElementById('rewardBar');
+  rb.innerHTML='<div class="rw-ico glow">'+I.gem()+'</div>'+
+    '<div><h4>口算宝箱</h4><p>通关会掉落宝石和鲜花，集齐有惊喜</p></div>'+
+    '<div class="rw-counts">'+
+      '<div class="rw-c">'+I.gem()+S.rewards.gems+'</div>'+
+      '<div class="rw-c">'+I.flower()+S.rewards.flowers+'</div>'+
+    '</div>';
+}
+
+function renderReport(){
+  document.getElementById('chartIco').innerHTML=I.chart();
+  const correctRate=S.stats.totalDone?Math.round(S.stats.totalCorrect/S.stats.totalDone*100):0;
+  document.getElementById('statPanel').innerHTML=
+    '<div class="stat-row">'+
+      '<div class="stat-c"><div class="num">'+S.stats.totalDone+'</div><div class="lbl">累计题数</div></div>'+
+      '<div class="stat-c"><div class="num">'+correctRate+'%</div><div class="lbl">正确率</div></div>'+
+      '<div class="stat-c"><div class="num">'+S.stats.bestStreak+'</div><div class="lbl">最长连击</div></div>'+
+    '</div>'+
+    '<div style="font-size:13px;color:#5A5E72">连续打卡 '+S.stats.streak+' 天 · 已获得 '+S.rewards.stars+' 颗星</div>';
+
+  // 掌握度 + 方法使用率（核心报告）
+  const rows=MODULES.map(m=>{
+    const sk=S.skills[m.id];const lv=sk?sk.level:0;
+    const pct=Math.round(lv/5*100);
+    const rate=sk&&sk.total?Math.round(sk.methodTail/sk.total*100):0;
+    const methodNote=(m.id==='m2tail')?' · 同尾法使用率 '+rate+'%':' · '+m.desc.split('，')[0];
+    return '<div class="mastery-row"><div class="mr-name">'+m.name+'</div>'+
+      '<div class="mr-bar"><div class="mr-fill" style="width:'+pct+'%;background:'+masteryColor(lv)+'"></div></div>'+
+      '<div class="mr-val">'+masteryLabel(lv)+'</div></div>'+
+      '<div style="font-size:12px;color:#9A9EAC;margin:-4px 0 6px 118px">'+methodNote+'</div>';
+  }).join('');
+  // 同尾法专区 6 关进度
+  const tail=S.academy.tail;
+  const lvNames=['认识同尾','拆数练习','跟着做','半扶一步','独立应用','混练提速'];
+  const lvColors=['#3FB6F0','#3FB6F0','#9B7EDE','#FFC93C','#FF8A3D','#FF6B6B'];
+  let acHtml='<div style="font-weight:800;margin-bottom:8px">✦ 同尾法特训营 · 6关进度（已解锁 '+tail.unlocked+'/6）</div>';
+  acHtml+='<div style="font-size:12px;color:#9A9EAC;margin-bottom:8px">这是治「不会用方法」的核心训练，建议按顺序闯完</div>';
+  for(let n=1;n<=6;n++){
+    const rec=tail.levels[n];const locked=n>tail.unlocked;
+    acHtml+='<div class="mastery-row">'+
+      '<div class="mr-name" style="color:'+(locked?'#BBB':'#2B2D42')+'">'+n+'. '+lvNames[n-1]+'</div>'+
+      '<div class="mr-bar"><div class="mr-fill" style="width:'+(rec?(rec.acc||0):0)+'%;background:'+(locked?'#E8E8E8':lvColors[n-1])+'"></div></div>'+
+      '<div class="mr-val">'+(locked?'未解锁':(rec?(rec.acc+'%'):'待开始'))+'</div></div>';
+  }
+  document.getElementById('masteryPanel').innerHTML='<div style="font-weight:800;margin-bottom:8px">各模块掌握度</div>'+rows+
+    '<div style="height:1px;background:#F0E4D8;margin:16px 0"></div>'+acHtml;
+
+  // 错题本
+  const wb=S.wrongBook.slice(0,8);
+  document.getElementById('wrongPanel').innerHTML='<div style="font-weight:800;margin-bottom:8px">错题本（最近 8 题）</div>'+
+    (wb.length?wb.map(w=>'<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #F0E4D8;font-size:14px">'+
+      '<span>'+w.text+' = <b style="color:#2EC4A6">'+w.ans+'</b></span>'+
+      '<span style="color:#FF6B6B">错 '+w.count+' 次</span></div>').join('')
+      :'<div style="color:#2EC4A6;font-weight:700;font-size:14px">暂无错题，很棒！</div>');
+}
+
+function renderParent(){
+  document.getElementById('gearIco2').innerHTML=I.gear();
+  const box=document.getElementById('parentContent');
+  if(!UI.parentUnlocked){
+    box.innerHTML='<div class="panel"><div class="lock-box"><div class="lk-ico">'+I.lock()+'</div>'+
+      '<div style="font-weight:700">家长区已锁定</div>'+
+      '<div style="font-size:13px;color:#5A5E72;margin-top:6px">输入 4 位密码进入（首次设置即当前输入）</div>'+
+      '<input id="pinInput" class="lock-input" type="tel" inputmode="numeric" maxlength="4" placeholder="••••">'+
+      '<button class="btn-main" data-act="unlock" style="padding:12px 30px;border-radius:14px;font-weight:800">解锁</button>'+
+      '</div></div>';
+    return;
+  }
+  const s=S.settings;
+  box.innerHTML='<div class="panel">'+
+    '<div class="setting-row"><div class="sr-txt">大字模式</div><div class="toggle '+(s.bigFont?'on':'')+'" data-act="toggle" data-key="bigFont"></div></div>'+
+    '<div class="setting-row"><div class="sr-txt">答对音效</div><div class="toggle '+(s.sound?'on':'')+'" data-act="toggle" data-key="sound"></div></div>'+
+    '<div class="setting-row"><div class="sr-txt">速算计时（建议关，保护孩子）</div><div class="toggle '+(s.timer?'on':'')+'" data-act="toggle" data-key="timer"></div></div>'+
+    '</div>'+
+    '<div class="panel">'+
+    '<div style="font-weight:800;margin-bottom:10px">教学建议（基于报告）</div>'+
+    '<div style="font-size:14px;line-height:1.8;color:#5A5E72">'+teachingAdvice()+'</div>'+
+    '</div>'+
+    '<div class="panel">'+
+    '<div class="setting-row"><div class="sr-txt">清空所有数据</div><button class="mini-btn danger-btn" data-act="clearAll">清空</button></div>'+
+    '</div>';
+}
+function teachingAdvice(){
+  const tail=S.academy.tail;
+  const dv=S.skills['m4'];const dlv=dv?dv.level:0;
+  let out='';
+  if(tail.unlocked<6)out+='• 同尾法特训营建议按顺序闯关：当前解锁到第 '+tail.unlocked+' 关。别跳关，「认识同尾→拆数→跟做→半扶→独立→混练」这套顺序就是让孩子真正学会方法的关键。<br>';
+  else out+='• 6 关已全部解锁，说明孩子已系统走过同尾法。之后回首页用「100以内退位减」自由练习巩固提速。<br>';
+  const rate=dv&&dv.total?Math.round((dv.methodTail||0)/dv.total*100):0;
+  if(dlv<2)out+='• 除法建议从「（ ）÷□=□」互逆题入手（用乘法倒着想），建立信心后再练求商。<br>';
+  else out+='• 除法已入门，可增加「有余数除法」练习，强调余数要比除数小。<br>';
+  out+='• 每天 5–10 分钟、连续打卡比一次刷很多更重要；答错不要批评，慢慢来即可。';
+  return out;
+}
+
+function renderSync(){/* 本地方案：状态在 renderTop 中显示，无云端调用 */}
+
+function refreshAll(){
+  renderTop();
+  renderToday();
+  renderModules();
+  renderReport();
+  renderParent();
+  renderSync();
+}
+
+/* ---------- 练习引擎 ---------- */
+function startSession(module,itemId){
+  const isTail=module==='m2tail';
+  Q={module,itemId:itemId||null,queue:[],idx:0,correct:0,answered:0,
+     draft:'',remDraft:'',focus:'ans',hintStep:0,usedHint:false,tailOK:0,tailTotal:0,
+     startTime:Date.now(),finished:false};
+  for(let i=0;i<10;i++)Q.queue.push(genQuestion(module));
+  document.getElementById('main').classList.add('hidden');
+  document.getElementById('bottomNav').classList.add('hidden');
+  document.getElementById('resultLayer').classList.add('hidden');
+  document.getElementById('quizLayer').classList.remove('hidden');
+  renderQuizFixed();
+  renderQuizBody();
+}
+function renderQuizFixed(){
+  document.getElementById('backIco').innerHTML=I.back();
+  document.getElementById('qCount').textContent=(Q.idx+1)+'/'+Q.queue.length;
+  document.getElementById('qProgFill').style.width=(Q.idx/Q.queue.length*100)+'%';
+}
+// 只渲染 quizBody，绝不覆盖 quizFixed（避免固定按钮事件丢失）
+function renderQuizBody(){
+  const body=document.getElementById('quizBody');
+  const q=Q.queue[Q.idx];
+  const isTail=q.type==='tail';
+  let html='<div class="q-card">';
+  html+='<div class="q-label">第 '+(Q.idx+1)+' 题 · '+q.method+'</div>';
+  // 题干特殊处理：除法互逆、余数
+  html+='<div class="q-text">'+formatQText(q)+'</div>';
+  html+=ansDisplayHtml(q);
+  html+='</div>';
+  html+=keypadHtml();
+  if(isTail)html+='<button class="hint-btn" data-act="hint">'+I.bulb()+' 不会？看同尾法拆解</button>';
+  if(q.needRem)html+='<div style="text-align:center;color:#5A5E72;font-size:13px;margin-top:8px">上面填商，下面填余数（余数要比除数小）</div>';
+  // 同尾法 stepper
+  if(isTail && Q.hintStep>0)html+=stepperHtml(q);
+  body.innerHTML=html;
+}
+function formatQText(q){
+  if(q.type==='divBlank')return '（ &nbsp; ） <span class="op">÷</span> '+q.b+' <span class="op">=</span> '+q.c;
+  if(q.type==='divRem')return q.text+' <span class="op">=</span> <span style="font-size:.6em">? … ?</span>';
+  return q.text.replace(' + ',' <span class="op">+</span> ').replace(' − ',' <span class="op">−</span> ').replace(' × ',' <span class="op">×</span> ').replace(' ÷ ',' <span class="op">÷</span> ')+' <span class="op">=</span> ?';
+}
+function keypadHtml(){
+  let h='<div class="keypad">';
+  for(let n=1;n<=9;n++)h+='<button class="key" data-act="digit" data-d="'+n+'">'+n+'</button>';
+  h+='<button class="key fn" data-act="clear">清除</button>';
+  h+='<button class="key" data-act="digit" data-d="0">0</button>';
+  h+='<button class="key ok" data-act="submit">确定</button>';
+  h+='</div>';
+  return h;
+}
+function stepperHtml(q){
+  const steps=[
+    '第一步：把 <span class="hl">'+q.b+'</span> 拆成同尾数 ＋ 余数 → <span class="eq">'+q.b+' = '+q.b1+' + '+q.r+'</span>',
+    '第二步：<span class="hl">'+q.a+' − '+q.b1+'</span>，个位一样直接减十位 → <span class="eq">'+q.mid+'</span>（整十）',
+    '第三步：<span class="eq">'+q.mid+' − '+q.r+' = '+q.ans+'</span>，就是答案！'
+  ];
+  let h='<div class="stepper"><h4>'+I.bulb()+' 同尾法三步走</h4>';
+  steps.forEach((t,i)=>{h+='<div class="step '+(i<Q.hintStep?'show':'')+'"><div class="step-n">'+(i+1)+'</div><div class="step-txt">'+t+'</div></div>';});
+  if(Q.hintStep<3)h+='<button class="next-step" data-act="nextStep">下一步</button>';
+  h+='</div>';
+  return h;
+}
+
+function ansDisplayHtml(q){
+  const ansPart='<span class="ans-field '+(Q.focus==='ans'?'focus':'')+'" data-act="focus" data-f="ans">'+
+    (Q.draft===''?'<span class="ph">?</span>':Q.draft)+'</span>';
+  if(q.needRem){
+    const remPart='<span class="ans-field '+(Q.focus==='rem'?'focus':'')+'" data-act="focus" data-f="rem">'+
+      (Q.remDraft===''?'<span class="ph">?</span>':Q.remDraft)+'</span>';
+    return '<div class="ans-display" id="ansDisplay">'+ansPart+'<span class="ans-small" style="font-size:22px"> 余 </span>'+remPart+'</div>';
+  }
+  return '<div class="ans-display" id="ansDisplay">'+ansPart+'</div>';
+}
+function updateAnsDisplay(){
+  const q=Q.queue[Q.idx];const el=document.getElementById('ansDisplay');if(!el)return;
+  el.outerHTML=ansDisplayHtml(q);
+}
+function flashFeedback(ok,msg){
+  const f=document.getElementById('feedback');
+  f.className='feedback '+(ok?'ok':'no')+' show';
+  f.textContent=msg;
+  setTimeout(()=>{f.classList.remove('show');},1200);
+}
+function beep(ok){
+  if(!S.settings.sound)return;
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.connect(g);g.connect(ctx.destination);
+    o.frequency.value=ok?660:220;o.type='sine';
+    g.gain.setValueAtTime(.12,ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.18);
+    o.start();o.stop(ctx.currentTime+.2);
+  }catch(e){}
+}
+const PRAISE=['太棒了！','真厉害！','又快又准！','小叶子好棒！','完全正确！','你真行！'];
+
+function submitAnswer(){
+  const q=Q.queue[Q.idx];
+  if(Q.draft===''){flashFeedback(false,'先写出答案哦～');return;}
+  if(q.needRem && Q.remDraft===''){flashFeedback(false,'别忘了填余数～');return;}
+  const ans=parseInt(Q.draft,10),rem=q.needRem?parseInt(Q.remDraft,10):0;
+  const ok=checkAnswer(q,ans,rem);
+  Q.answered++;
+  const dt=Date.now()-Q.startTime;
+  // 更新掌握度
+  const sk=S.skills[q.module]||{level:0,due:todayStr(),correct:0,wrong:0,total:0,methodTail:0,avgTime:0};
+  sk.total++;
+  if(ok){sk.correct++;sk.level=Math.min(5,sk.level+1);sk.due=dateAdd(todayStr(),intervalFor(sk.level));}
+  else{sk.wrong++;sk.level=Math.max(0,sk.level-1);sk.due=todayStr();
+    // 错题本
+    const exist=S.wrongBook.find(w=>w.text===q.text);
+    if(exist)exist.count++;else S.wrongBook.unshift({text:q.text,ans:q.ans+(q.needRem?'…'+q.rem:''),count:1});
+    if(S.wrongBook.length>40)S.wrongBook.pop();
+  }
+  sk.avgTime=sk.avgTime?Math.round((sk.avgTime+dt)/2):dt;
+  // 同尾法方法使用率：用了提示（走拆解）记 tail，直接答对记 other
+  if(q.type==='tail'){Q.tailTotal++;if(Q.usedHint){Q.tailOK++;sk.methodTail++;}}
+  S.skills[q.module]=sk;
+  S.stats.totalDone++;
+  if(ok){S.stats.totalCorrect++;}
+  beep(ok);
+  flashFeedback(ok,ok?pick(PRAISE):'没关系，看看提示再想想～');
+  Q.startTime=Date.now();
+  saveState(S);
+  setTimeout(()=>{nextQuestion();},900);
+}
+function nextQuestion(){
+  Q.idx++;Q.draft='';Q.remDraft='';Q.focus='ans';Q.hintStep=0;Q.usedHint=false;
+  if(Q.idx>=Q.queue.length){finishSession();return;}
+  renderQuizFixed();renderQuizBody();
+}
+function finishSession(){
+  Q.finished=true;
+  const acc=Q.answered?Math.round(Q.correct/Q.answered*100):0;
+  // 连击/打卡
+  const t=todayStr();
+  if(S.stats.lastPracticeDate!==t){
+    S.stats.streak=(S.stats.lastPracticeDate===dateAdd(t,-1))?S.stats.streak+1:1;
+    S.stats.lastPracticeDate=t;
+  }
+  S.stats.bestStreak=Math.max(S.stats.bestStreak,S.stats.streak);
+  // 今日待办完成标记
+  if(Q.itemId){const it=S.today.items.find(x=>x.id===Q.itemId);if(it)it.done=true;}
+  // 奖励：星星 + 随机掉落
+  const gotStars=Math.max(1,Math.ceil(Q.correct/3));
+  S.rewards.stars+=gotStars;
+  const drops=[];
+  const n=Math.random()<.5?1:2;
+  for(let i=0;i<n;i++){
+    if(Math.random()<.5){S.rewards.gems++;drops.push(I.gem(pick(['#7FE7FF','#FFD86B','#C8B6FF']),pick(['#3FB6F0','#FF8A3D','#9B7EDE'])));}
+    else{S.rewards.flowers++;drops.push(I.flower(pick(['#FF8FB1','#FFB07C','#C8B6FF']),'#FFC93C'));}
+  }
+  // 学习日志
+  S.log.push({date:t,module:Q.module,count:Q.correct,acc:acc});
+  saveState(S);
+  showResult(acc,gotStars,drops);
+}
+function showResult(acc,stars,drops){
+  document.getElementById('quizLayer').classList.add('hidden');
+  const rl=document.getElementById('resultLayer');rl.classList.remove('hidden');
+  document.getElementById('backIco2').innerHTML=I.back();
+  const body=document.getElementById('resultBody');
+  body.innerHTML='<div class="result-hero">'+
+    '<div class="big">'+(acc>=80?'🏆':acc>=60?'🎉':'💪')+'</div>'+
+    '<h2>完成啦！答对 '+Q.correct+' / '+Q.answered+'</h2>'+
+    '<p>正确率 '+acc+'% · 获得 '+stars+' 颗星</p>'+
+    '<div class="drop-wrap">'+drops.map((d,i)=>'<div class="drop-item glow" style="animation-delay:'+(i*.15)+'s">'+d+'</div>').join('')+'</div>'+
+    (Q.module==='m2tail'?'<p style="color:#FF6B6B;font-weight:700">同尾法使用率：'+(Q.tailTotal?Math.round(Q.tailOK/Q.tailTotal*100):0)+'%（多用提示跟着拆，会越来越熟）</p>':'')+
+    '<div class="res-btns"><button class="btn-main" data-act="again">再练一组</button>'+
+    '<button class="btn-sub" data-act="closeResult">回到首页</button></div></div>';
+}
+function closeQuiz(quit){
+  if(quit){/* 中途退出不结算，进度已随答题保存 */}
+  document.getElementById('quizLayer').classList.add('hidden');
+  document.getElementById('resultLayer').classList.add('hidden');
+  document.getElementById('main').classList.remove('hidden');
+  document.getElementById('bottomNav').classList.remove('hidden');
+  Q=null;
+  refreshAll();
+}
+
+/* ---------- 导入导出 / 设置 ---------- */
+function doExport(){
+  S.stats.exportedAt=todayStr();saveState(S);
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');
+  a.href=url;a.download='口算达人_备份_'+todayStr()+'.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  flashFeedback(true,'备份已导出');renderTop();
+}
+function doImport(file){
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{const data=JSON.parse(reader.result);
+      if(!data||data.version!==1)throw 0;
+      S=data;ensureToday(S);saveState(S);closeModal();refreshAll();
+      flashFeedback(true,'恢复成功');
+    }catch(e){flashFeedback(false,'文件格式不对，恢复失败');}
+  };
+  reader.readAsText(file);
+}
+function openModal(html){
+  const m=document.getElementById('modalLayer');m.innerHTML='<div class="modal">'+html+'</div>';m.classList.remove('hidden');
+}
+function closeModal(){const m=document.getElementById('modalLayer');m.classList.add('hidden');m.innerHTML='';}
+
+/* ---------- 事件分发（唯一入口，改数据后统一 refreshAll） ---------- */
+function dispatch(act,ds,el){
+  switch(act){
+    case 'tab':
+      UI.tab=ds.tab;
+      ['home','report','parent'].forEach(v=>document.getElementById('view-'+v).classList.toggle('hidden',v!==ds.tab));
+      document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===ds.tab));
+      renderParent();break;
+    case 'startToday':{
+      const mod=(S.today.items.find(x=>x.id===ds.id)||{}).module;
+      if(mod==='m2tail')openAcademy();else startSession(mod,ds.id);
+      break;}
+    case 'startModule':
+      if(ds.module==='m2tail')openAcademy();else startSession(ds.module,null);
+      break;
+    /* ---- 同尾法专区 ---- */
+    case 'openAcademy':openAcademy();break;
+    case 'acBack':
+      if(!A||A.phase==='mapRoot'){closeAcademy();}
+      else{ // 从答题/结算退回地图
+        A=null;document.getElementById('acTitle').textContent='同尾法专区';
+        document.getElementById('acCount').textContent='';renderAcademy();
+      }
+      break;
+    case 'acLevel':acStartLevel(parseInt(ds.n,10));break;
+    case 'acMap':A=null;document.getElementById('acTitle').textContent='同尾法专区';
+      document.getElementById('acCount').textContent='';renderAcademy();break;
+    case 'acDigit':{
+      const q=A.queue[A.idx];
+      if(A.vals[A.focus]===undefined||A.vals[A.focus]==='')A.vals[A.focus]=ds.d;
+      else A.vals[A.focus]+=ds.d;
+      const need=String(q.slots[A.focus]).length; // 该空目标位数
+      if(A.vals[A.focus].length>need)A.vals[A.focus]=A.vals[A.focus].slice(0,need);
+      // 填够位数自动跳到下一个还没填的空，不用点方框
+      if(A.vals[A.focus].length>=need){
+        for(let k=A.focus+1;k<q.slots.length;k++){
+          if(!A.vals[k]){A.focus=k;break;}
+        }
+      }
+      renderAcademy();break;}
+    case 'acFocus':A.focus=parseInt(ds.i,10);renderAcademy();break;
+    case 'acClear':A.vals[A.focus]='';renderAcademy();break;
+    case 'acSubmit':acAnswerOne();break;
+    case 'acChoice':acChoose(parseInt(ds.i,10));break;
+    case 'acAdd5':acAdd5();break;
+    case 'acAgainCycle':acStartLevel(1);break;
+    case 'acMethod':
+      A.methodChoice=ds.m;
+      if(A.methodChoice==='tail'){
+        const sk=S.skills['m2tail'];if(sk){sk.methodTail=(sk.methodTail||0)+1;}
+        saveState(S);
+      }
+      acFinishLevel();break;
+    case 'acAgain':acStartLevel(A.level);break;
+    case 'acNext':acStartLevel(Math.min(6,A.level+1));break;
+    case 'quitQuiz':closeQuiz(true);break;
+    case 'digit':
+      if(Q.queue[Q.idx].needRem && Q.focus==='rem'){Q.remDraft+=ds.d;}
+      else{Q.draft+=ds.d;}
+      updateAnsDisplay();break;
+    case 'focus':Q.focus=ds.f;updateAnsDisplay();break;
+    case 'clear':
+      if(Q.queue[Q.idx].needRem && Q.focus==='rem')Q.remDraft='';else Q.draft='';
+      updateAnsDisplay();break;
+    case 'submit':submitAnswer();break;
+    case 'hint':
+      Q.hintStep=Math.min(1,Q.hintStep+1);Q.usedHint=true;renderQuizBody();break;
+    case 'nextStep':
+      Q.hintStep=Math.min(3,Q.hintStep+1);renderQuizBody();break;
+    case 'closeResult':closeQuiz(false);break;
+    case 'again':
+      const mod=Q.module;closeQuiz(false);startSession(mod,null);break;
+    case 'export':doExport();break;
+    case 'import':
+      openModal('<h3>导入恢复</h3><p>选择之前导出的 JSON 备份文件，恢复后当前进度会被覆盖。</p>'+
+        '<input id="fileInput" class="file-in" type="file" accept="application/json,.json">'+
+        '<div class="modal-btns"><button class="btn-sub" data-act="closeModal">取消</button>'+
+        '<button class="btn-main" data-act="doImport">恢复</button></div>');break;
+    case 'doImport':
+      const fi=document.getElementById('fileInput');if(fi&&fi.files[0])doImport(fi.files[0]);else flashFeedback(false,'请先选择文件');break;
+    case 'settings':
+      UI.tab='parent';
+      ['home','report','parent'].forEach(v=>document.getElementById('view-'+v).classList.toggle('hidden',v!=='parent'));
+      document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab==='parent'));
+      renderParent();break;
+    case 'unlock':
+      const pin=(document.getElementById('pinInput')||{}).value||'';
+      if(pin.length===4){
+        if(!S.parentPin)S.parentPin=pin;
+        if(pin===S.parentPin){UI.parentUnlocked=true;saveState(S);renderParent();}
+        else flashFeedback(false,'密码不对');
+      }else flashFeedback(false,'请输入 4 位数字');break;
+    case 'toggle':
+      S.settings[ds.key]=!S.settings[ds.key];saveState(S);renderParent();renderTop();break;
+    case 'clearAll':
+      openModal('<h3>清空所有数据？</h3><p>这会删除全部进度、掌握度、奖励和错题，且无法恢复。建议先「导出备份」。</p>'+
+        '<div class="modal-btns"><button class="btn-sub" data-act="closeModal">取消</button>'+
+        '<button class="btn-main danger-btn" data-act="clearConfirm">确认清空</button></div>');break;
+    case 'clearConfirm':
+      const pin2=S.parentPin;S=defaultState();S.parentPin=pin2;seedData(S);saveState(S);
+      closeModal();UI.parentUnlocked=true;refreshAll();flashFeedback(true,'已清空');break;
+    case 'closeModal':closeModal();break;
+  }
+}
+
+/* ---------- 事件绑定（只绑一次，元素均为静态存在） ---------- */
+function bindEvents(){
+  document.addEventListener('click',e=>{
+    const el=e.target.closest('[data-act]');if(!el)return;
+    dispatch(el.dataset.act,el.dataset,el);
+  });
+  // 物理键盘支持
+  document.addEventListener('keydown',e=>{
+    if(typeof Q==='undefined'||!Q||!document.getElementById('quizLayer'))return;
+    if(document.getElementById('quizLayer').classList.contains('hidden'))return;
+    if(e.key>='0'&&e.key<='9')dispatch('digit',{d:e.key});
+    else if(e.key==='Backspace')dispatch('clear',{});
+    else if(e.key==='Enter')dispatch('submit',{});
+  });
+}
+
+/* ---------- 初始化 ---------- */
+function init(){
+  S=loadState();
+  ensureToday(S);
+  bindEvents();
+  // 图标注入
+  renderTop();
+  refreshAll();
+}
+
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
+else init();
+</script>
+</body>
+</html>
